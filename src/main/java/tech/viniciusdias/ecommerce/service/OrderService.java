@@ -1,8 +1,12 @@
 package tech.viniciusdias.ecommerce.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import tech.viniciusdias.ecommerce.controller.dto.CreateOrderDto;
 import tech.viniciusdias.ecommerce.controller.dto.CreateOrderItemDto;
+import tech.viniciusdias.ecommerce.controller.dto.OrderResponseDto;
+import tech.viniciusdias.ecommerce.controller.dto.OrderSummaryDto;
 import tech.viniciusdias.ecommerce.entity.*;
 import tech.viniciusdias.ecommerce.execption.CreateOrderException;
 import tech.viniciusdias.ecommerce.repository.OrderRepository;
@@ -11,6 +15,7 @@ import tech.viniciusdias.ecommerce.repository.UserRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -34,6 +39,18 @@ public class OrderService {
         order.setItems(orderItems);
         order.setTotalValue(total);
         return orderRepository.save(order);
+    }
+
+    public Page<OrderSummaryDto> findAll(int page, int pageSize) {
+        PageRequest pageRequest = PageRequest.of(page, pageSize);
+        return orderRepository.findAll(pageRequest).map(order -> {
+            return new OrderSummaryDto(
+                    order.getId(),
+                    order.getOrderDate(),
+                    order.getUser().getUuid(),
+                    order.getTotalValue()
+            );
+        });
     }
 
     private UserEntity validateUser(UUID userId) {
@@ -67,4 +84,8 @@ public class OrderService {
         return items.stream().map(i -> i.getValue().multiply(BigDecimal.valueOf(i.getQuantity()))).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
     }
 
+
+    public Optional<OrderEntity> findById(Long orderId) {
+        return orderRepository.findById(orderId);
+    }
 }
