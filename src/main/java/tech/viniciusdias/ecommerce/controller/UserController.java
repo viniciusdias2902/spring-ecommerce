@@ -11,6 +11,7 @@ import tech.viniciusdias.ecommerce.entity.UserEntity;
 import tech.viniciusdias.ecommerce.service.UserService;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,5 +42,11 @@ public class UserController {
     public ResponseEntity<UserEntity> findUserById(@PathVariable UUID userId) {
         Optional<UserEntity> user = userService.findById(userId);
         return user.isPresent() ? ResponseEntity.ok(user.get()) : ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> deleteUserById(@PathVariable UUID userId) {
+        boolean userExists = userService.deleteById(userId);
+        return userExists ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }

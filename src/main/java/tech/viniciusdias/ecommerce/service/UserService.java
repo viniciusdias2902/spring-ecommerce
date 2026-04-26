@@ -1,5 +1,6 @@
 package tech.viniciusdias.ecommerce.service;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import tech.viniciusdias.ecommerce.entity.UserEntity;
 import tech.viniciusdias.ecommerce.repository.BillingAddressRepository;
 import tech.viniciusdias.ecommerce.repository.UserRepository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -55,6 +57,14 @@ public class UserService {
 
     public Optional<UserEntity> findById(UUID userId) {
         return userRepository.findById(userId);
+    }
+
+    public boolean deleteById(UUID userId) {
+        boolean userExists = userRepository.existsById(userId);
+        if (userExists) {
+            userRepository.deleteById(userId);
+        }
+        return userExists;
     }
 
 
