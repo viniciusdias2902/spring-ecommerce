@@ -1,5 +1,7 @@
 package tech.viniciusdias.ecommerce.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import tech.viniciusdias.ecommerce.controller.dto.CreateUserDto;
@@ -7,6 +9,9 @@ import tech.viniciusdias.ecommerce.entity.BillingAddressEntity;
 import tech.viniciusdias.ecommerce.entity.UserEntity;
 import tech.viniciusdias.ecommerce.repository.BillingAddressRepository;
 import tech.viniciusdias.ecommerce.repository.UserRepository;
+
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -41,6 +46,15 @@ public class UserService {
         user.setFullName(dto.fullName());
         user.setBillingAddress(billingAddress);
         return user;
+    }
+
+    public Page<UserEntity> findAll(int page, int pageSize) {
+        PageRequest pageRequest = PageRequest.of(page, pageSize);
+        return userRepository.findAll(pageRequest);
+    }
+
+    public Optional<UserEntity> findById(UUID userId) {
+        return userRepository.findById(userId);
     }
 
 
